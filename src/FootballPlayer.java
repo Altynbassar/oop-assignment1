@@ -52,7 +52,6 @@ public class FootballPlayer {
         }
         this.surname = surname;
     }
-
     public void setAge(int age) {
         if (age < MIN_AGE || age > MAX_AGE) {
             throw new IllegalArgumentException("Age must be between " + MIN_AGE + " and " + MAX_AGE);
