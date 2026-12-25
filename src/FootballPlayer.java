@@ -1,21 +1,28 @@
 public class FootballPlayer {
+    private static final int MIN_AGE = 16;
+    private static final int MAX_AGE = 50;
     private static int nextId = 1;
+
     private final int id;
-    private String surname;
+    private final String surname;
     private int age;
     private int goals;
     private double marketValue;
     private boolean injured;
-    private static final int MIN_AGE = 16;
-    private static final int MAX_AGE = 50;
 
     public FootballPlayer(String surname, int age, int goals, double marketValue) {
-        this.id = nextId++;
-        setSurname(surname);
+        if (surname == null || surname.isBlank()) {
+            throw new IllegalArgumentException("Player surname must not be null or blank");
+        }
+        if (goals < 0) {
+            throw new IllegalArgumentException("Goals must not be negative");
+        }
+        this.surname = surname;
+        this.goals = goals;
         setAge(age);
-        setGoals(goals);
         setMarketValue(marketValue);
         this.injured = false;
+        this.id = nextId++;
     }
 
     public FootballPlayer(String surname, int age) {
@@ -46,12 +53,6 @@ public class FootballPlayer {
         return injured;
     }
 
-    public void setSurname(String surname) {
-        if (surname == null || surname.isBlank()) {
-            throw new IllegalArgumentException("Player surname must not be null or blank");
-        }
-        this.surname = surname;
-    }
     public void setAge(int age) {
         if (age < MIN_AGE || age > MAX_AGE) {
             throw new IllegalArgumentException("Age must be between " + MIN_AGE + " and " + MAX_AGE);
@@ -59,29 +60,23 @@ public class FootballPlayer {
         this.age = age;
     }
 
-    public void setGoals(int goals) {
-        if (goals < 0) {
-            throw new IllegalArgumentException("Goals mustn't be negative");
-        }
-        this.goals = goals;
-    }
-
     public void setMarketValue(double marketValue) {
-        if (marketValue < 0) {
-            throw new IllegalArgumentException("Market value must not be negative");
+        if (!Double.isFinite(marketValue) || marketValue < 0) {
+            throw new IllegalArgumentException("Market value must be a not negative number");
         }
         this.marketValue = marketValue;
     }
 
-    public void scoreGoal() {
+    public boolean scoreGoal() {
         if (injured) {
-            throw new IllegalArgumentException("Injured player cannot score");
+            return false;
         }
         goals++;
+        return true;
     }
 
     public void increaseMarketValue(double percentage) {
-        if (percentage < 0 || percentage > 100) {
+        if (!Double.isFinite(percentage) || percentage < 0 || percentage > 100) {
             throw new IllegalArgumentException("Percentage must be between 0 and 100");
         }
         marketValue *= (100 + percentage) / 100;
@@ -97,9 +92,8 @@ public class FootballPlayer {
 
     @Override
     public String toString() {
-        return "FootballPlayer{id=" + id + ", surname='" + surname + "', age=" + age + ", goals=" + goals + ", marketValue=" + marketValue + ", injured=" + injured + "}";
-
-
+        return String.format(
+                "FootballPlayer{id=%d, surname='%s', age=%d, goals=%d, marketValue=%.2f, injured=%b}",
+                id, surname, age, goals, marketValue, injured);
     }
-
 }
